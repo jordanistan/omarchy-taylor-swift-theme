@@ -1,0 +1,5 @@
+# Third-party images: check rights before publishing (see ATTRIBUTION.md)
+themes/*/backgrounds/
+
+# Personal brief, not part of the project
+build.md

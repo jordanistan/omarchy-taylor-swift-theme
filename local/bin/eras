@@ -1,0 +1,337 @@
+#!/bin/bash
+# eras - Taylor Swift: The Eras Collection control utility.
+#
+#   eras                      Open the Eras selector (Omarchy menu)
+#   eras list                 List the eras
+#   eras set <era|next|prev|random>
+#   eras current [--pretty]   Show the active era
+#   eras fx [max|balanced|performance]   Show or set the visual-effects profile
+#   eras greeting [full|line|off]        Show or set the terminal greeting
+#   eras autoswitch [on|off|status]      Follow the playing album (needs playerctl)
+#   eras present [on|off]     Presentation mode for screenshots and recordings
+#   eras fetch                Run the Eras fastfetch
+#   eras sync                 Re-apply the local layer for the active theme (theme-set hook)
+
+set -euo pipefail
+
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/taylor-eras"
+CONF="$CONF_DIR/config"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
+CURRENT_DIR="$STATE_DIR/omarchy/current/theme"
+SHELL_TOML="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.toml"
+
+# slug|display name|album match (lowercase, for autoswitch)
+ERAS=(
+  "taylor-swift|The Eras Collection|"
+  "taylor-swift-debut|Debut|taylor swift"
+  "taylor-swift-fearless|Fearless|fearless"
+  "taylor-swift-speak-now|Speak Now|speak now"
+  "taylor-swift-red|Red|red"
+  "taylor-swift-1989|1989|1989"
+  "taylor-swift-reputation|Reputation|reputation"
+  "taylor-swift-lover|Lover|lover"
+  "taylor-swift-folklore|Folklore|folklore"
+  "taylor-swift-evermore|Evermore|evermore"
+  "taylor-swift-midnights|Midnights|midnights"
+  "taylor-swift-tortured-poets|The Tortured Poets Department|the tortured poets department"
+  "taylor-swift-showgirl|The Life of a Showgirl|the life of a showgirl"
+)
+
+die() { echo "eras: $*" >&2; exit 1; }
+
+conf_get() {
+  local key=$1 default=$2 v=""
+  [[ -f $CONF ]] && v=$(sed -n "s/^${key}=\"\{0,1\}\([A-Za-z0-9_-]*\)\"\{0,1\}$/\1/p" "$CONF" | tail -1)
+  echo "${v:-$default}"
+}
+
+conf_set() {
+  local key=$1 value=$2
+  mkdir -p "$CONF_DIR"
+  touch "$CONF"
+  if grep -q "^${key}=" "$CONF"; then
+    sed -i "s/^${key}=.*/${key}=${value}/" "$CONF"
+  else
+    echo "${key}=${value}" >>"$CONF"
+  fi
+}
+
+current_slug() { tr -d '[:space:]' <"$STATE_DIR/omarchy/current/theme.name" 2>/dev/null || true; }
+is_era_active() { [[ $(current_slug) == taylor-swift* ]]; }
+
+era_name() {
+  local slug=$1 e
+  for e in "${ERAS[@]}"; do
+    IFS='|' read -r s n _ <<<"$e"
+    [[ $s == "$slug" ]] && { echo "$n"; return; }
+  done
+}
+
+resolve() {
+  # Accepts a slug, a short name (red, ttpd, showgirl) or a display name.
+  local q=${1,,} e s n
+  q=${q// /-}
+  case $q in
+    main | eras | taylor | taylor-swift | collection) echo taylor-swift; return ;;
+    ttpd | poets | tortured-poets | the-tortured-poets-department) echo taylor-swift-tortured-poets; return ;;
+    showgirl | the-life-of-a-showgirl | life-of-a-showgirl) echo taylor-swift-showgirl; return ;;
+    rep) echo taylor-swift-reputation; return ;;
+  esac
+  for e in "${ERAS[@]}"; do
+    IFS='|' read -r s n _ <<<"$e"
+    local nn=${n,,}
+    nn=${nn// /-}
+    if [[ $q == "$s" || "taylor-swift-$q" == "$s" || $q == "$nn" ]]; then
+      echo "$s"
+      return
+    fi
+  done
+  return 1
+}
+
+cmd_list() {
+  local cur e s n
+  cur=$(current_slug)
+  for e in "${ERAS[@]}"; do
+    IFS='|' read -r s n _ <<<"$e"
+    if [[ $s == "$cur" ]]; then printf '✦ %-30s %s\n' "$n" "$s"; else printf '  %-30s %s\n' "$n" "$s"; fi
+  done
+}
+
+cmd_set() {
+  local target=${1:-} cur i idx=-1 n=${#ERAS[@]} slug
+  [[ -n $target ]] || die "usage: eras set <era|next|prev|random>"
+  cur=$(current_slug)
+  for i in "${!ERAS[@]}"; do [[ ${ERAS[$i]%%|*} == "$cur" ]] && idx=$i; done
+  case $target in
+    next) slug=${ERAS[$(((idx + 1) % n))]%%|*} ;;
+    prev) slug=${ERAS[$(((idx - 1 + n) % n))]%%|*} ;;
+    random)
+      while :; do slug=${ERAS[$((RANDOM % n))]%%|*}; [[ $slug != "$cur" ]] && break; done
+      ;;
+    *) slug=$(resolve "$target") || die "unknown era: $target (try: eras list)" ;;
+  esac
+  [[ -d "$HOME/.config/omarchy/themes/$slug" ]] || die "theme $slug is not installed (run install.sh)"
+  omarchy-theme-set "$slug"
+}
+
+cmd_current() {
+  local slug
+  slug=$(current_slug)
+  if [[ ${1:-} == --pretty ]]; then
+    if is_era_active; then echo "✦ $(era_name "$slug") · FX $(conf_get FX max | tr a-z A-Z)"; else echo "$slug (not an era)"; fi
+  else
+    echo "$slug"
+  fi
+}
+
+# Frosted-glass alphas for shell surfaces, written into a marked block of the
+# user's shell.toml while an era is active. Colors stay with the theme.
+GLASS_BEGIN="# >>> taylor-eras glass (managed by eras; edits here are overwritten) >>>"
+GLASS_END="# <<< taylor-eras glass <<<"
+
+glass_block() {
+  cat <<EOF
+$GLASS_BEGIN
+[notifications]
+background-alpha = 0.82
+
+[launcher]
+background-alpha = 0.80
+
+[menu]
+background-alpha = 0.84
+
+[popups]
+background-alpha = 0.86
+
+[tooltip]
+background-alpha = 0.90
+
+[polkit]
+background-alpha = 0.88
+
+[lock]
+background-alpha = 0.45
+$GLASS_END
+EOF
+}
+
+strip_glass() {
+  [[ -f $SHELL_TOML ]] || return 0
+  if grep -qF "$GLASS_BEGIN" "$SHELL_TOML"; then
+    local tmp
+    tmp=$(mktemp)
+    awk -v b="$GLASS_BEGIN" -v e="$GLASS_END" '$0==b{skip=1;next} $0==e{skip=0;next} !skip' "$SHELL_TOML" >"$tmp"
+    # Drop the trailing blank line we added.
+    sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$tmp"
+    cat "$tmp" >"$SHELL_TOML"
+    rm -f "$tmp"
+  fi
+}
+
+sync_glass() {
+  strip_glass
+  is_era_active || return 0
+  [[ $(conf_get FX max) == performance ]] && return 0
+  mkdir -p "$(dirname "$SHELL_TOML")"
+  touch "$SHELL_TOML"
+  # Never create duplicate TOML tables: skip if the user already has any of them.
+  local t
+  for t in notifications launcher menu popups tooltip polkit lock; do
+    if grep -q "^\[$t\]" "$SHELL_TOML"; then
+      echo "eras: $SHELL_TOML already has [$t]; leaving shell glass alone" >&2
+      return 0
+    fi
+  done
+  { echo; glass_block; } >>"$SHELL_TOML"
+}
+
+# Starship palette for the active era: lavender prompt (accent), pink branch
+# (magenta), gold directory (yellow). Used only while an era is active.
+sync_starship() {
+  local src="$CONF_DIR/starship.base.toml" out="$CONF_DIR/starship.toml"
+  [[ -f $src ]] || return 0
+  local accent magenta yellow cyan blue fg bg
+  col() { sed -n "s/^$1 = \"\(#[0-9A-Fa-f]\{6\}\)\"/\1/p" "$CURRENT_DIR/colors.toml" | head -1; }
+  accent=$(col accent); magenta=$(col magenta); yellow=$(col yellow)
+  cyan=$(col cyan); blue=$(col blue); fg=$(col foreground); bg=$(col background)
+  sed -e "s/@ACCENT@/${accent:-#BA9CF5}/g" -e "s/@MAGENTA@/${magenta:-#FF8BCB}/g" \
+    -e "s/@YELLOW@/${yellow:-#E8D5A3}/g" -e "s/@CYAN@/${cyan:-#91D5F5}/g" \
+    -e "s/@BLUE@/${blue:-#8FA8F7}/g" -e "s/@FG@/${fg:-#F4EAF7}/g" -e "s/@BG@/${bg:-#100D1F}/g" \
+    "$src" >"$out.tmp" && mv "$out.tmp" "$out"
+}
+
+cmd_sync() {
+  sync_glass
+  if is_era_active; then sync_starship; fi
+}
+
+cmd_fx() {
+  local p=${1:-}
+  if [[ -z $p ]]; then conf_get FX max; return; fi
+  p=${p,,}
+  [[ $p =~ ^(max|balanced|performance)$ ]] || die "profiles: max, balanced, performance"
+  conf_set FX "$p"
+  cmd_sync
+  hyprctl reload >/dev/null
+  local errs
+  errs=$(hyprctl configerrors 2>/dev/null | grep -v '^$' || true)
+  if [[ -n $errs && $errs != "no errors" ]]; then echo "$errs" >&2; fi
+  notify-send -a "Eras" -u low "✦ Visual effects: ${p^^}" 2>/dev/null || true
+  echo "FX=$p"
+}
+
+cmd_greeting() {
+  local m=${1:-}
+  if [[ -z $m ]]; then conf_get GREETING full; return; fi
+  [[ $m =~ ^(full|line|off)$ ]] || die "greeting: full, line, off"
+  conf_set GREETING "$m"
+  echo "GREETING=$m (new terminals)"
+}
+
+cmd_fetch() {
+  fastfetch --config "$CONF_DIR/fastfetch.jsonc"
+}
+
+# Map an MPRIS album title to an era. Specific titles first; "Red" last of the
+# short ones so "Red (Taylor's Version)" still lands on Red.
+album_to_era() {
+  local a=${1,,} e s n m
+  a=${a//’/\'}
+  for e in "${ERAS[@]:2}" "${ERAS[1]}"; do
+    IFS='|' read -r s n m <<<"$e"
+    [[ -z $m ]] && continue
+    if [[ $s == taylor-swift-debut ]]; then
+      [[ $a == "taylor swift" || $a == "taylor swift (deluxe edition)" ]] && { echo "$s"; return; }
+    elif [[ $s == taylor-swift-red ]]; then
+      [[ $a == red || $a == red\ \(* ]] && { echo "$s"; return; }
+    elif [[ $a == "$m"* ]]; then
+      echo "$s"
+      return
+    fi
+  done
+  return 1
+}
+
+autoswitch_run() {
+  command -v playerctl >/dev/null || die "autoswitch needs playerctl (sudo pacman -S playerctl)"
+  local last=""
+  playerctl --all-players --follow metadata --format '{{status}}|{{xesam:artist}}|{{xesam:album}}' 2>/dev/null |
+    while IFS='|' read -r status artist album; do
+      [[ $(conf_get AUTOSWITCH off) == on ]] || continue
+      [[ $status == Playing && ${artist,,} == *"taylor swift"* ]] || continue
+      local slug
+      slug=$(album_to_era "$album") || continue
+      [[ $slug == "$last" || $slug == "$(current_slug)" ]] && { last=$slug; continue; }
+      last=$slug
+      omarchy-theme-set "$slug" >/dev/null 2>&1 || true
+    done
+}
+
+cmd_autoswitch() {
+  case ${1:-status} in
+    on)
+      command -v playerctl >/dev/null || die "autoswitch needs playerctl: sudo pacman -S playerctl"
+      conf_set AUTOSWITCH on
+      systemctl --user enable --now taylor-eras-autoswitch.service
+      ;;
+    off)
+      conf_set AUTOSWITCH off
+      systemctl --user disable --now taylor-eras-autoswitch.service 2>/dev/null || true
+      ;;
+    status) echo "AUTOSWITCH=$(conf_get AUTOSWITCH off)" ;;
+    run) autoswitch_run ;;
+    *) die "autoswitch: on, off, status" ;;
+  esac
+}
+
+# Presentation mode: MAX effects, no notifications popping into the shot, the
+# rotating border, and a fresh wallpaper. Remembers what it changed.
+cmd_present() {
+  local flag="$CONF_DIR/.present"
+  case ${1:-toggle} in
+    toggle) if [[ -f $flag ]]; then cmd_present off; else cmd_present on; fi ;;
+    on)
+      mkdir -p "$CONF_DIR"
+      local was_silenced=0
+      omarchy-toggle-enabled notification-silencing 2>/dev/null && was_silenced=1
+      printf 'FX=%s\nSILENCED=%s\n' "$(conf_get FX max)" "$was_silenced" >"$flag"
+      notify-send -a "Eras" -u low "✦ Presentation mode" "Notifications are muted until you run: eras present off" 2>/dev/null || true
+      sleep 1
+      [[ $was_silenced == 1 ]] || omarchy-toggle-notification-silencing >/dev/null 2>&1 || true
+      cmd_fx max >/dev/null
+      ;;
+    off)
+      [[ -f $flag ]] || { echo "presentation mode is off"; return; }
+      local fx silenced
+      fx=$(sed -n 's/^FX=//p' "$flag")
+      silenced=$(sed -n 's/^SILENCED=//p' "$flag")
+      rm -f "$flag"
+      [[ $silenced == 1 ]] || omarchy-toggle-notification-silencing >/dev/null 2>&1 || true
+      cmd_fx "${fx:-max}" >/dev/null
+      notify-send -a "Eras" -u low "✦ Presentation mode off" 2>/dev/null || true
+      ;;
+    *) die "present: on, off" ;;
+  esac
+}
+
+cmd_menu() {
+  omarchy-menu eras 2>/dev/null || omarchy menu summon eras 2>/dev/null || cmd_list
+}
+
+case ${1:-menu} in
+  menu) cmd_menu ;;
+  list | ls) cmd_list ;;
+  set) shift; cmd_set "$@" ;;
+  next | prev | random) cmd_set "$1" ;;
+  current) shift; cmd_current "$@" ;;
+  fx) shift; cmd_fx "$@" ;;
+  greeting) shift; cmd_greeting "$@" ;;
+  autoswitch) shift; cmd_autoswitch "$@" ;;
+  present) shift; cmd_present "$@" ;;
+  fetch) cmd_fetch ;;
+  sync) cmd_sync ;;
+  -h | --help | help) sed -n '2,15s/^# \{0,1\}//p' "$0" ;;
+  *) cmd_set "$1" ;;
+esac

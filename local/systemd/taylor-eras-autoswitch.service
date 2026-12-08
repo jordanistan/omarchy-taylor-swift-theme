@@ -1,0 +1,12 @@
+[Unit]
+Description=Taylor Swift Eras: follow the playing album
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/eras autoswitch run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,98 @@
+# Taylor Swift: The Eras Collection - Starship prompt.
+# This is a template: `eras sync` fills @ACCENT@ etc. from the active era's
+# colors.toml and writes ~/.config/taylor-eras/starship.toml. The greeting
+# points STARSHIP_CONFIG at it only while an era is active, so your own
+# ~/.config/starship.toml is never touched.
+"$schema" = 'https://starship.rs/config-schema.json'
+add_newline = true
+command_timeout = 300
+
+format = """$directory$git_branch$git_status$nodejs$python$rust$golang$ruby$bun$deno$java$lua$docker_context$cmd_duration$fill$time
+$character"""
+
+[fill]
+symbol = " "
+
+[directory]
+format = "[](fg:@YELLOW@)[[$read_only](bg:@YELLOW@ fg:@BG@)󰉋 $path](bg:@YELLOW@ fg:@BG@ bold)[](fg:@YELLOW@) "
+read_only = " "
+truncation_length = 3
+truncation_symbol = "…/"
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Work" = "󰮄 "
+".config" = " "
+
+[git_branch]
+symbol = ""
+format = "[](fg:@MAGENTA@)[$symbol $branch](bg:@MAGENTA@ fg:@BG@ bold)"
+
+[git_status]
+format = "[( $all_status$ahead_behind)](bg:@MAGENTA@ fg:@BG@ bold)[](fg:@MAGENTA@) "
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+conflicted = "="
+untracked = "?${count}"
+modified = "!${count}"
+staged = "+${count}"
+stashed = "\\$"
+deleted = "✘${count}"
+renamed = "»${count}"
+
+[nodejs]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[python]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)(\\($virtualenv\\))](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[rust]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[golang]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[ruby]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[bun]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[deno]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[java]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[lua]
+symbol = ""
+format = "[](fg:@CYAN@)[$symbol ($version)](bg:@CYAN@ fg:@BG@)[](fg:@CYAN@) "
+
+[docker_context]
+symbol = ""
+format = "[](fg:@BLUE@)[$symbol $context](bg:@BLUE@ fg:@BG@)[](fg:@BLUE@) "
+
+[cmd_duration]
+min_time = 1500
+format = "[](fg:@BLUE@)[ $duration](bg:@BLUE@ fg:@BG@)[](fg:@BLUE@) "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[✦ $time](fg:@ACCENT@)"
+
+[character]
+success_symbol = "[✦❯](bold fg:@ACCENT@)"
+error_symbol = "[✦❯](bold red)"
+vimcmd_symbol = "[❮✦](bold fg:@MAGENTA@)"

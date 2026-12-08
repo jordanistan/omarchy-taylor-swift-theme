@@ -1,0 +1,173 @@
+{
+  "eras": {
+    "icon": "✦",
+    "label": "Eras",
+    "description": "Taylor Swift: The Eras Collection",
+    "aliases": [
+      "taylor",
+      "era"
+    ]
+  },
+  "eras.00-collection": {
+    "icon": "✦",
+    "label": "The Eras Collection",
+    "description": "Midnights meets Lover",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift\" ]"
+  },
+  "eras.01-debut": {
+    "icon": "󰎈",
+    "label": "Debut",
+    "description": "teal, emerald, butterflies",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-debut",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-debut\" ]"
+  },
+  "eras.02-fearless": {
+    "icon": "󰎈",
+    "label": "Fearless",
+    "description": "champagne gold, sparkling lights",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-fearless",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-fearless\" ]"
+  },
+  "eras.03-speak-now": {
+    "icon": "󰎈",
+    "label": "Speak Now",
+    "description": "royal purple, enchanted forests",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-speak-now",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-speak-now\" ]"
+  },
+  "eras.04-red": {
+    "icon": "󰎈",
+    "label": "Red",
+    "description": "crimson, autumn leaves",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-red",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-red\" ]"
+  },
+  "eras.05-1989": {
+    "icon": "󰎈",
+    "label": "1989",
+    "description": "sky blue, coastlines, skylines",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-1989",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-1989\" ]"
+  },
+  "eras.06-reputation": {
+    "icon": "󰎈",
+    "label": "Reputation",
+    "description": "black, silver, emerald, snakes",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-reputation",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-reputation\" ]"
+  },
+  "eras.07-lover": {
+    "icon": "󰎈",
+    "label": "Lover",
+    "description": "pastel pink, clouds, hearts (light)",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-lover",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-lover\" ]"
+  },
+  "eras.08-folklore": {
+    "icon": "󰎈",
+    "label": "Folklore",
+    "description": "grayscale forests, fog",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-folklore",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-folklore\" ]"
+  },
+  "eras.09-evermore": {
+    "icon": "󰎈",
+    "label": "Evermore",
+    "description": "amber, autumn forests",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-evermore",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-evermore\" ]"
+  },
+  "eras.10-midnights": {
+    "icon": "󰎈",
+    "label": "Midnights",
+    "description": "midnight blue, moonlight",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-midnights",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-midnights\" ]"
+  },
+  "eras.11-tortured-poets": {
+    "icon": "󰎈",
+    "label": "The Tortured Poets Department",
+    "description": "ivory, charcoal, typewriters (light)",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-tortured-poets",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-tortured-poets\" ]"
+  },
+  "eras.12-showgirl": {
+    "icon": "󰎈",
+    "label": "The Life of a Showgirl",
+    "description": "theatrical orange, gold, stage lights",
+    "action": "\"$HOME/.local/bin/eras\" set taylor-swift-showgirl",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" current)\" = \"taylor-swift-showgirl\" ]"
+  },
+  "eras.20-random": {
+    "icon": "󰒝",
+    "label": "Surprise me",
+    "description": "a random era",
+    "action": "\"$HOME/.local/bin/eras\" random"
+  },
+  "eras.30-fx": {
+    "icon": "󰂵",
+    "label": "Visual effects",
+    "description": "MAX, BALANCED or PERFORMANCE"
+  },
+  "eras.30-fx.max": {
+    "icon": "󰄬",
+    "label": "MAX",
+    "description": "every effect: glass, glow, rotating border",
+    "action": "\"$HOME/.local/bin/eras\" fx max",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" fx)\" = \"max\" ]"
+  },
+  "eras.30-fx.balanced": {
+    "icon": "󰄬",
+    "label": "BALANCED",
+    "description": "glass and glow, lighter on the GPU",
+    "action": "\"$HOME/.local/bin/eras\" fx balanced",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" fx)\" = \"balanced\" ]"
+  },
+  "eras.30-fx.performance": {
+    "icon": "󰄬",
+    "label": "PERFORMANCE",
+    "description": "minimal GPU overhead",
+    "action": "\"$HOME/.local/bin/eras\" fx performance",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" fx)\" = \"performance\" ]"
+  },
+  "eras.40-present": {
+    "icon": "󰄀",
+    "label": "Presentation mode",
+    "description": "MAX effects, notifications muted, for screenshots",
+    "action": "\"$HOME/.local/bin/eras\" present toggle",
+    "checked": "[ -f \"$HOME/.config/taylor-eras/.present\" ]"
+  },
+  "eras.50-greeting": {
+    "icon": "",
+    "label": "Terminal greeting"
+  },
+  "eras.50-greeting.full": {
+    "icon": "",
+    "label": "Full",
+    "description": "Eras fastfetch card",
+    "action": "\"$HOME/.local/bin/eras\" greeting full",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" greeting)\" = \"full\" ]"
+  },
+  "eras.50-greeting.line": {
+    "icon": "",
+    "label": "Line",
+    "description": "one welcome line",
+    "action": "\"$HOME/.local/bin/eras\" greeting line",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" greeting)\" = \"line\" ]"
+  },
+  "eras.50-greeting.off": {
+    "icon": "",
+    "label": "Off",
+    "description": "no greeting",
+    "action": "\"$HOME/.local/bin/eras\" greeting off",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" greeting)\" = \"off\" ]"
+  },
+  "eras.60-autoswitch": {
+    "icon": "󰎆",
+    "label": "Follow the music",
+    "description": "switch era to the Taylor Swift album playing (needs playerctl)",
+    "action": "if [ \"$(\"$HOME/.local/bin/eras\" autoswitch status)\" = AUTOSWITCH=on ]; then \"$HOME/.local/bin/eras\" autoswitch off; else \"$HOME/.local/bin/eras\" autoswitch on; fi",
+    "checked": "[ \"$(\"$HOME/.local/bin/eras\" autoswitch status)\" = AUTOSWITCH=on ]"
+  }
+}

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Taylor Swift: The Eras Collection theme-set hook. $1 is the theme slug.
+# Re-syncs the local layer (shell glass, era prompt) and reloads Hyprland so
+# taylor-eras.lua applies or steps aside for the new theme.
+command -v eras >/dev/null || exit 0
+eras sync >/dev/null 2>&1 || true
+hyprctl reload >/dev/null 2>&1 || true
